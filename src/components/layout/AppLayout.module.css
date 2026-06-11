@@ -1,0 +1,53 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background-color: var(--color-bg);
+}
+
+.content {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--space-8);
+}
+
+.hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  padding: var(--space-3);
+}
+
+.backdrop {
+  display: none;
+}
+
+/* Mobile / tablet: sidebar becomes an overlay drawer */
+@media (max-width: 768px) {
+  .hamburger {
+    display: inline-flex;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--color-bg);
+  }
+
+  .content {
+    padding: var(--space-4);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 30;
+  }
+}
