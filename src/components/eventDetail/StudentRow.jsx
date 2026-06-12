@@ -1,4 +1,5 @@
 import Badge from '../common/Badge'
+import { isRealSong } from '../../utils/song'
 import styles from './StudentRow.module.css'
 
 /**
@@ -42,7 +43,9 @@ export default function StudentRow({
 
         {partnerSlot !== undefined ? partnerSlot : defaultPartner}
 
-        {student.song && <p className={styles.song}>♪ {student.song}</p>}
+        {isRealSong(student.song) && (
+          <p className={styles.song}>♪ {student.song}</p>
+        )}
       </div>
 
       {actionSlot && <div className={styles.actions}>{actionSlot}</div>}

@@ -8,12 +8,15 @@ import SkeletonRow from '../components/common/SkeletonRow'
 import Spinner from '../components/common/Spinner'
 import EventHeader from '../components/eventDetail/EventHeader'
 import StudentRow from '../components/eventDetail/StudentRow'
+import PartnerBadge from '../components/eventDetail/PartnerBadge'
+import SongList from '../components/eventDetail/SongList'
 import ColumnMappingPanel from '../components/eventDetail/ColumnMappingPanel'
 import NewEventModal from '../components/events/NewEventModal'
 import { useEvents } from '../hooks/useEvents'
 import { useSettings } from '../hooks/useSettings'
 import { useSheetData } from '../hooks/useSheetData'
 import { updateEvent } from '../services/firestore'
+import { matchPartners } from '../utils/partnerMatching'
 import styles from './EventDetail.module.css'
 
 /** Normalizes a name for duplicate detection. */
@@ -33,6 +36,12 @@ export default function EventDetail() {
   const [remapping, setRemapping] = useState(false)
 
   const { students, loading, error, refresh } = useSheetData(event, apiKey)
+
+  // Annotate students with partner-matching info for the current sport format.
+  const matched = useMemo(
+    () => matchPartners(students, event?.sportFormat || 'solo'),
+    [students, event?.sportFormat]
+  )
 
   // Count normalized names to flag possible duplicate signups.
   const dupNames = useMemo(() => {
@@ -136,11 +145,17 @@ export default function EventDetail() {
                 />
               ) : (
                 <div>
-                  {students.map((s, i) => (
+                  {matched.map((s, i) => (
                     <StudentRow
                       key={s.studentId || `${normName(s.name)}-${i}`}
                       student={s}
                       duplicate={dupNames.get(normName(s.name)) > 1}
+                      partnerSlot={
+                        <PartnerBadge
+                          student={s}
+                          sportFormat={event.sportFormat}
+                        />
+                      }
                     />
                   ))}
                 </div>
@@ -161,10 +176,19 @@ export default function EventDetail() {
 
       {tab === 'songs' && (
         <div className={styles.card}>
-          <EmptyState
-            heading="Song suggestions arrive in Phase 4"
-            subtext="Submitted songs will be listed here."
-          />
+          {!hasMapping ? (
+            <EmptyState
+              icon={<span />}
+              heading="Connect the Sheet first"
+              subtext="Map this event's columns in the Students tab to see song suggestions."
+            />
+          ) : loading ? (
+            <SkeletonRow rows={5} />
+          ) : error ? (
+            <InlineError message={error} onRetry={refresh} />
+          ) : (
+            <SongList students={students} />
+          )}
         </div>
       )}
 
