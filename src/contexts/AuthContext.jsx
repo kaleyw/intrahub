@@ -9,13 +9,31 @@ import { auth, db, googleProvider } from '../firebase'
 
 const AuthContext = createContext(null)
 
+/** Rejects if a promise doesn't settle within `ms` milliseconds. */
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(new Error(`${label} timed out after ${ms}ms`)),
+        ms
+      )
+    ),
+  ])
+}
+
 /**
  * Checks whether an email exists in the Firestore `admins` collection.
  * Document IDs in the admins collection are the admin email addresses.
+ * Wrapped in a timeout so a hung Firestore connection can't freeze the app.
  */
 async function checkAdminAccess(email) {
   if (!email) return false
-  const snap = await getDoc(doc(db, 'admins', email))
+  const snap = await withTimeout(
+    getDoc(doc(db, 'admins', email)),
+    10000,
+    'Firestore admin check'
+  )
   return snap.exists()
 }
 
@@ -26,15 +44,24 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        const admin = await checkAdminAccess(firebaseUser.email)
-        setUser(firebaseUser)
-        setIsAdmin(admin)
-      } else {
-        setUser(null)
+      try {
+        if (firebaseUser) {
+          const admin = await checkAdminAccess(firebaseUser.email)
+          setUser(firebaseUser)
+          setIsAdmin(admin)
+        } else {
+          setUser(null)
+          setIsAdmin(false)
+        }
+      } catch (err) {
+        // Firestore read failed (rules, missing DB, network). Treat as
+        // non-admin rather than hanging on the loading screen forever.
+        console.error('[Auth] admin check failed:', err)
+        setUser(firebaseUser ?? null)
         setIsAdmin(false)
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     })
     return unsubscribe
   }, [])

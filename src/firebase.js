@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,5 +14,13 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 
 export const auth = getAuth(app)
-export const db = getFirestore(app)
+
+// Force long-polling (plain HTTP) instead of the default WebChannel streaming
+// transport. WebChannel is frequently blocked by adblockers, privacy
+// extensions, VPNs, and school/corporate networks, which makes getDoc() hang
+// forever. Long-polling gets through almost any network.
+export const db = initializeFirestore(app, {
+  experimentalForceLongPolling: true,
+})
+
 export const googleProvider = new GoogleAuthProvider()
