@@ -25,7 +25,7 @@ export default function StudentRow({
   ) : null
 
   return (
-    <div className={styles.row}>
+    <div className={`${styles.row} ${banned ? styles.bannedRow : ''}`}>
       <div className={styles.main}>
         <div className={styles.nameLine}>
           <span className={styles.name}>{student.name}</span>

@@ -19,6 +19,7 @@ import { useEvents } from '../hooks/useEvents'
 import { useSettings } from '../hooks/useSettings'
 import { useSheetData } from '../hooks/useSheetData'
 import { useAttendance } from '../hooks/useAttendance'
+import { useBannedStudents } from '../hooks/useBannedStudents'
 import { useAuth } from '../hooks/useAuth'
 import {
   updateEvent,
@@ -49,6 +50,7 @@ export default function EventDetail() {
 
   const { students, loading, error, refresh } = useSheetData(event, apiKey)
   const { records: attendance } = useAttendance(id)
+  const { isBanned } = useBannedStudents()
 
   // Annotate students with partner-matching info for the current sport format.
   const matched = useMemo(
@@ -200,6 +202,7 @@ export default function EventDetail() {
                     <StudentRow
                       key={s.studentId || `${normName(s.name)}-${i}`}
                       student={s}
+                      banned={isBanned(s)}
                       duplicate={dupNames.get(normName(s.name)) > 1}
                       partnerSlot={
                         <PartnerBadge
@@ -260,6 +263,7 @@ export default function EventDetail() {
                     <StudentRow
                       key={s.studentId || `${normName(s.name)}-${i}`}
                       student={s}
+                      banned={isBanned(s)}
                       duplicate={dupNames.get(normName(s.name)) > 1}
                       walkIn={s._walkIn}
                       partnerSlot={null}

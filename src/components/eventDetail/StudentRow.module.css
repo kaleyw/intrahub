@@ -11,6 +11,16 @@
   border-bottom: none;
 }
 
+/* Make banned students unmistakable while scrolling: red left accent + tint. */
+.bannedRow {
+  background-color: rgba(220, 38, 38, 0.06);
+  box-shadow: inset 4px 0 0 var(--color-danger);
+}
+
+.bannedRow .name {
+  color: var(--color-danger);
+}
+
 .main {
   min-width: 0;
   display: flex;

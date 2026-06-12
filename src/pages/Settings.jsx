@@ -2,6 +2,7 @@ import { useState } from 'react'
 import TopBar from '../components/layout/TopBar'
 import TabBar from '../components/common/TabBar'
 import IntegrationsTab from '../components/settings/IntegrationsTab'
+import BannedStudentsTab from '../components/settings/BannedStudentsTab'
 
 const TABS = [
   { key: 'general', label: 'General' },
@@ -38,9 +39,7 @@ export default function Settings() {
         <Placeholder>General settings coming in a later phase.</Placeholder>
       )}
       {tab === 'integrations' && <IntegrationsTab />}
-      {tab === 'banned' && (
-        <Placeholder>Banned students management arrives in Phase 6.</Placeholder>
-      )}
+      {tab === 'banned' && <BannedStudentsTab />}
       {tab === 'danger' && (
         <Placeholder>Year Reset arrives in Phase 8.</Placeholder>
       )}

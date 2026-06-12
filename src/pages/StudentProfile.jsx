@@ -6,6 +6,7 @@ import EmptyState from '../components/common/EmptyState'
 import Spinner from '../components/common/Spinner'
 import { useStudents } from '../hooks/useStudents'
 import { useEvents } from '../hooks/useEvents'
+import { useBannedStudents } from '../hooks/useBannedStudents'
 import { formatEventDate } from '../utils/dateFormat'
 import styles from './StudentProfile.module.css'
 
@@ -13,8 +14,12 @@ export default function StudentProfile() {
   const { studentKey } = useParams()
   const { byKey, loading } = useStudents()
   const { events } = useEvents()
+  const { isBanned } = useBannedStudents()
 
   const student = byKey.get(studentKey)
+  const banned =
+    student &&
+    isBanned({ name: student.studentName, studentId: student.studentId })
 
   const eventsById = useMemo(() => {
     const m = new Map()
@@ -81,6 +86,12 @@ export default function StudentProfile() {
         title={student.studentName}
         subtitle={student.studentId || undefined}
       />
+
+      {banned && (
+        <div className={styles.bannedBanner} role="alert">
+          This student is on the banned list.
+        </div>
+      )}
 
       <div className={styles.statsRow}>
         <StatCard label="Events Registered" value={stats.registered} />

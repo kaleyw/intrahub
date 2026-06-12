@@ -58,6 +58,24 @@ export async function setEventSheetConfig(eventId, { columnMap, sheetTab }) {
   await updateDoc(doc(db, EVENTS, eventId), patch)
 }
 
+/** Adds a banned student. At least one of name / studentId should be set. */
+export async function addBannedStudent(data, addedBy) {
+  const ref = await addDoc(collection(db, 'bannedStudents'), {
+    name: (data.name || '').trim(),
+    studentId: (data.studentId || '').trim(),
+    reason: (data.reason || '').trim(),
+    addedBy,
+    addedAt: serverTimestamp(),
+  })
+  await updateDoc(ref, { id: ref.id })
+  return ref.id
+}
+
+/** Removes a banned-student entry. */
+export async function removeBannedStudent(id) {
+  await deleteDoc(doc(db, 'bannedStudents', id))
+}
+
 /**
  * Sets a student's attendance for an event. Document ID is
  * `{eventId}_{studentKey}`. Resetting to "pending" deletes the record so the
