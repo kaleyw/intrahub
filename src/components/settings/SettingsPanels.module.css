@@ -15,6 +15,16 @@
   padding: var(--space-10);
 }
 
+.dangerPanel {
+  border-color: #fecaca;
+}
+
+.youTag {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+}
+
 .section {
   max-width: 640px;
 }

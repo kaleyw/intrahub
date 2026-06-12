@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// IntraHub production security rules.
+// Every read and write requires an authenticated user whose email exists as a
+// document ID in the `admins` collection. Students never authenticate, so they
+// can never read or write anything. The first admin must be seeded manually in
+// the Firebase Console (that creation bypasses rules).
+//
+// Deploy:
+//   - Firebase Console -> Firestore Database -> Rules -> paste -> Publish, OR
+//   - firebase deploy --only firestore:rules   (with the Firebase CLI)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

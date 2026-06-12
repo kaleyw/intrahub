@@ -5,6 +5,8 @@ import {
   updateDoc,
   deleteDoc,
   setDoc,
+  getDocs,
+  writeBatch,
   serverTimestamp,
 } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -56,6 +58,50 @@ export async function setEventSheetConfig(eventId, { columnMap, sheetTab }) {
   const patch = { columnMap }
   if (sheetTab != null) patch.sheetTab = sheetTab
   await updateDoc(doc(db, EVENTS, eventId), patch)
+}
+
+/** Adds an approved admin (document ID is the email). */
+export async function addAdmin(email, addedBy) {
+  const clean = email.trim().toLowerCase()
+  await setDoc(doc(db, 'admins', clean), {
+    email: clean,
+    displayName: '',
+    addedBy,
+    addedAt: serverTimestamp(),
+  })
+}
+
+/** Removes an admin from the whitelist. */
+export async function removeAdmin(email) {
+  await deleteDoc(doc(db, 'admins', email))
+}
+
+/** Deletes every document in a collection, batched to respect Firestore limits. */
+async function deleteCollection(collName) {
+  const snap = await getDocs(collection(db, collName))
+  let batch = writeBatch(db)
+  let ops = 0
+  for (const d of snap.docs) {
+    batch.delete(d.ref)
+    ops += 1
+    if (ops === 450) {
+      await batch.commit()
+      batch = writeBatch(db)
+      ops = 0
+    }
+  }
+  if (ops > 0) await batch.commit()
+}
+
+/**
+ * Year Reset: clears all events and attendance (and optionally banned
+ * students). Preserves the admins whitelist and settings (API key / sheet
+ * config). Google Sheets data is never touched. Cannot be undone.
+ */
+export async function resetYear(clearBanned = false) {
+  await deleteCollection('attendance')
+  await deleteCollection('events')
+  if (clearBanned) await deleteCollection('bannedStudents')
 }
 
 /** Adds a banned student. At least one of name / studentId should be set. */
