@@ -66,6 +66,37 @@
   color: #ffffff;
 }
 
+.eventList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-1);
+  padding-left: var(--space-2);
+}
+
+.eventLink {
+  display: block;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-md);
+  border-left: 3px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-sidebar-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: var(--transition-fast);
+}
+
+.eventLink:hover {
+  background-color: var(--color-sidebar-hover);
+}
+
+.eventLinkMuted {
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+}
+
 .sectionLabel {
   margin-top: var(--space-5);
   padding: var(--space-2) var(--space-3);

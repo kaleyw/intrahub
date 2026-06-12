@@ -1,0 +1,42 @@
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.block {
+  background-color: var(--color-border);
+  border-radius: var(--radius-sm);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.title {
+  height: 16px;
+  width: 55%;
+}
+
+.badge {
+  height: 16px;
+  width: 56px;
+  border-radius: var(--radius-pill);
+}
+
+.meta {
+  height: 12px;
+  width: 70%;
+  margin-bottom: var(--space-5);
+}
+
+.bar {
+  height: 6px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+}

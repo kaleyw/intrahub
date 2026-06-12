@@ -1,0 +1,35 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-6);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+}
+
+.heading {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.subtext {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  max-width: 360px;
+}
+
+.action {
+  margin-top: var(--space-6);
+}

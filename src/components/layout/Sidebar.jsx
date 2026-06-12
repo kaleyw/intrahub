@@ -1,13 +1,15 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useEvents } from '../../hooks/useEvents'
 import styles from './Sidebar.module.css'
 
 /**
- * Persistent left navigation. In Phase 1 the Events and Students sections
- * are placeholders; they will be populated from Firestore in later phases.
+ * Persistent left navigation. Events section lists upcoming (bold) then past
+ * (muted) events from Firestore. The Students section is populated in Phase 5.
  */
 export default function Sidebar({ isOpen, onClose }) {
   const { user, signOut } = useAuth()
+  const { upcoming, past } = useEvents()
   const navigate = useNavigate()
 
   async function handleSignOut() {
@@ -32,6 +34,7 @@ export default function Sidebar({ isOpen, onClose }) {
         <NavLink
           to="/dashboard"
           onClick={onClose}
+          end
           className={({ isActive }) =>
             `${styles.navItem} ${isActive ? styles.active : ''}`
           }
@@ -39,9 +42,40 @@ export default function Sidebar({ isOpen, onClose }) {
           Events
         </NavLink>
 
+        {(upcoming.length > 0 || past.length > 0) && (
+          <div className={styles.eventList}>
+            {upcoming.map((ev) => (
+              <NavLink
+                key={ev.id}
+                to={`/events/${ev.id}`}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `${styles.eventLink} ${isActive ? styles.active : ''}`
+                }
+              >
+                {ev.name}
+              </NavLink>
+            ))}
+            {past.map((ev) => (
+              <NavLink
+                key={ev.id}
+                to={`/events/${ev.id}`}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `${styles.eventLink} ${styles.eventLinkMuted} ${
+                    isActive ? styles.active : ''
+                  }`
+                }
+              >
+                {ev.name}
+              </NavLink>
+            ))}
+          </div>
+        )}
+
         <div className={styles.sectionLabel}>Students</div>
         <p className={styles.placeholder}>
-          No students yet — connect a Google Sheet to see students.
+          No students yet — attendance marks will populate this list.
         </p>
       </nav>
 
