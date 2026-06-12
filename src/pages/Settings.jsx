@@ -1,21 +1,49 @@
+import { useState } from 'react'
 import TopBar from '../components/layout/TopBar'
+import TabBar from '../components/common/TabBar'
+import IntegrationsTab from '../components/settings/IntegrationsTab'
+
+const TABS = [
+  { key: 'general', label: 'General' },
+  { key: 'integrations', label: 'Integrations' },
+  { key: 'banned', label: 'Banned Students' },
+  { key: 'danger', label: 'Danger Zone' },
+]
+
+function Placeholder({ children }) {
+  return (
+    <div
+      style={{
+        background: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
+        borderRadius: 'var(--radius-lg)',
+        padding: 'var(--space-8)',
+        color: 'var(--color-text-secondary)',
+      }}
+    >
+      {children}
+    </div>
+  )
+}
 
 export default function Settings() {
+  const [tab, setTab] = useState('integrations')
+
   return (
     <>
       <TopBar title="Settings" />
-      <div
-        style={{
-          background: 'var(--color-surface)',
-          border: '1px solid var(--color-border)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 'var(--space-8)',
-          color: 'var(--color-text-secondary)',
-        }}
-      >
-        Settings (General / Integrations / Banned Students / Danger Zone)
-        coming in Phases 3, 6, and 8.
-      </div>
+      <TabBar tabs={TABS} value={tab} onChange={setTab} />
+
+      {tab === 'general' && (
+        <Placeholder>General settings coming in a later phase.</Placeholder>
+      )}
+      {tab === 'integrations' && <IntegrationsTab />}
+      {tab === 'banned' && (
+        <Placeholder>Banned students management arrives in Phase 6.</Placeholder>
+      )}
+      {tab === 'danger' && (
+        <Placeholder>Year Reset arrives in Phase 8.</Placeholder>
+      )}
     </>
   )
 }

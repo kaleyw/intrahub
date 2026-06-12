@@ -212,7 +212,19 @@ export default function NewEventModal({ isOpen, onClose, onSubmit, event }) {
 
         <Field
           label="Google Sheet ID"
-          hint="Optional now — you can connect the Sheet later in Settings."
+          hint={
+            <>
+              From the Sheet's URL, copy the part between <code>/d/</code> and{' '}
+              <code>/edit</code>:
+              <br />
+              docs.google.com/spreadsheets/d/
+              <strong className={styles.hintHighlight}>1BxiMVs0XRA5…</strong>
+              /edit
+              <br />
+              Optional now — you can add it later by editing the event. Share
+              the Sheet as “Anyone with the link → Viewer.”
+            </>
+          }
         >
           <input
             className={styles.input}
