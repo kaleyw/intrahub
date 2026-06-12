@@ -10,6 +10,7 @@ import AppLayout from './components/layout/AppLayout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import EventDetail from './pages/EventDetail'
+import StudentsList from './pages/StudentsList'
 import StudentProfile from './pages/StudentProfile'
 import Settings from './pages/Settings'
 
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
       { index: true, element: <Navigate to="/dashboard" replace /> },
       { path: 'dashboard', element: <Dashboard /> },
       { path: 'events/:id', element: <EventDetail /> },
+      { path: 'students', element: <StudentsList /> },
       { path: 'students/:studentKey', element: <StudentProfile /> },
       { path: 'settings', element: <Settings /> },
     ],

@@ -1,15 +1,18 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useEvents } from '../../hooks/useEvents'
+import { useStudents } from '../../hooks/useStudents'
 import styles from './Sidebar.module.css'
 
 /**
  * Persistent left navigation. Events section lists upcoming (bold) then past
- * (muted) events from Firestore. The Students section is populated in Phase 5.
+ * (muted) events. Students section lists everyone with an attendance record,
+ * alphabetically — both live from Firestore.
  */
 export default function Sidebar({ isOpen, onClose }) {
   const { user, signOut } = useAuth()
   const { upcoming, past } = useEvents()
+  const { students } = useStudents()
   const navigate = useNavigate()
 
   async function handleSignOut() {
@@ -73,10 +76,20 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
         )}
 
-        <div className={styles.sectionLabel}>Students</div>
-        <p className={styles.placeholder}>
-          No students yet — attendance marks will populate this list.
-        </p>
+        <NavLink
+          to="/students"
+          onClick={onClose}
+          className={({ isActive }) =>
+            `${styles.navItem} ${styles.studentsNav} ${
+              isActive ? styles.active : ''
+            }`
+          }
+        >
+          Students
+          {students.length > 0 && (
+            <span className={styles.navCount}>{students.length}</span>
+          )}
+        </NavLink>
       </nav>
 
       {/* Footer */}

@@ -8,6 +8,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore'
 import { db } from '../firebase'
+import { toStudentKey } from '../utils/studentKey'
 
 /**
  * Firestore write operations. Reads are handled by onSnapshot hooks
@@ -55,6 +56,50 @@ export async function setEventSheetConfig(eventId, { columnMap, sheetTab }) {
   const patch = { columnMap }
   if (sheetTab != null) patch.sheetTab = sheetTab
   await updateDoc(doc(db, EVENTS, eventId), patch)
+}
+
+/**
+ * Sets a student's attendance for an event. Document ID is
+ * `{eventId}_{studentKey}`. Resetting to "pending" deletes the record so the
+ * collection only holds present/absent marks (absence of a doc == pending).
+ */
+export async function setAttendance(eventId, student, status, markedBy) {
+  const key = toStudentKey(student.studentId, student.name)
+  const ref = doc(db, 'attendance', `${eventId}_${key}`)
+  if (status === 'pending') {
+    await deleteDoc(ref)
+    return
+  }
+  await setDoc(ref, {
+    eventId,
+    studentKey: key,
+    studentId: student.studentId || null,
+    studentName: student.name,
+    status,
+    markedAt: serverTimestamp(),
+    markedBy: markedBy || null,
+  })
+}
+
+/**
+ * Adds a walk-in student (showed up without signing up via the form). Stored
+ * directly in the attendance collection, marked present, with manual: true.
+ * Uses the same key scheme so the normal present/absent toggle works on them.
+ */
+export async function addWalkInStudent(eventId, name, studentId, markedBy) {
+  const cleanName = (name || '').trim()
+  const cleanId = (studentId || '').trim()
+  const key = toStudentKey(cleanId, cleanName)
+  await setDoc(doc(db, 'attendance', `${eventId}_${key}`), {
+    eventId,
+    studentKey: key,
+    studentId: cleanId || null,
+    studentName: cleanName,
+    status: 'present',
+    manual: true,
+    markedAt: serverTimestamp(),
+    markedBy: markedBy || null,
+  })
 }
 
 /**

@@ -14,6 +14,9 @@ export default function StudentRow({
   duplicate = false,
   partnerSlot,
   actionSlot,
+  showId = true,
+  showSong = true,
+  walkIn = false,
 }) {
   const defaultPartner = student.partner ? (
     <span className={styles.partner}>
@@ -26,6 +29,7 @@ export default function StudentRow({
       <div className={styles.main}>
         <div className={styles.nameLine}>
           <span className={styles.name}>{student.name}</span>
+          {walkIn && <Badge variant="pending">Walk-in</Badge>}
           {banned && <Badge variant="banned">Banned</Badge>}
           {duplicate && (
             <Badge
@@ -37,13 +41,13 @@ export default function StudentRow({
           )}
         </div>
 
-        {student.studentId && (
+        {showId && student.studentId && (
           <span className={styles.id}>{student.studentId}</span>
         )}
 
         {partnerSlot !== undefined ? partnerSlot : defaultPartner}
 
-        {isRealSong(student.song) && (
+        {showSong && isRealSong(student.song) && (
           <p className={styles.song}>♪ {student.song}</p>
         )}
       </div>

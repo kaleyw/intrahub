@@ -38,3 +38,9 @@
   font-weight: var(--weight-semibold);
   color: var(--color-text-secondary);
 }
+
+.attendanceToolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
