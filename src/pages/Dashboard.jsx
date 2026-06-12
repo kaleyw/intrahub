@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import TopBar from '../components/layout/TopBar'
 import TabBar from '../components/common/TabBar'
 import Button from '../components/common/Button'
@@ -7,19 +7,48 @@ import EventGrid from '../components/events/EventGrid'
 import NewEventModal from '../components/events/NewEventModal'
 import { useEvents } from '../hooks/useEvents'
 import { useAuth } from '../hooks/useAuth'
+import { useAllAttendance } from '../hooks/useAttendance'
+import { useSettings } from '../hooks/useSettings'
 import {
   createEvent,
   updateEvent,
   deleteEvent,
   setEventStatus,
 } from '../services/firestore'
+import { exportAllEventsSummary } from '../services/csvExport'
 
 export default function Dashboard() {
   const { upcoming, past, loading } = useEvents()
   const { user } = useAuth()
+  const { records: allAttendance } = useAllAttendance()
+  const { apiKey } = useSettings()
   const [tab, setTab] = useState('upcoming')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [exportingAll, setExportingAll] = useState(false)
+
+  // Present/Absent tallies per event from attendance records.
+  const countsByEvent = useMemo(() => {
+    const m = new Map()
+    for (const r of allAttendance) {
+      const c = m.get(r.eventId) || { present: 0, absent: 0 }
+      if (r.status === 'present') c.present += 1
+      else if (r.status === 'absent') c.absent += 1
+      m.set(r.eventId, c)
+    }
+    return m
+  }, [allAttendance])
+
+  async function handleExportAll() {
+    setExportingAll(true)
+    try {
+      await exportAllEventsSummary([...upcoming, ...past], countsByEvent, apiKey)
+    } catch (e) {
+      console.error('[Dashboard] export failed:', e)
+    } finally {
+      setExportingAll(false)
+    }
+  }
 
   function openCreate() {
     setEditing(null)
@@ -61,7 +90,19 @@ export default function Dashboard() {
     <>
       <TopBar
         title="Events"
-        actions={<Button onClick={openCreate}>+ New Event</Button>}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={handleExportAll}
+              loading={exportingAll}
+              disabled={upcoming.length + past.length === 0}
+            >
+              Export all
+            </Button>
+            <Button onClick={openCreate}>+ New Event</Button>
+          </>
+        }
       />
 
       <TabBar

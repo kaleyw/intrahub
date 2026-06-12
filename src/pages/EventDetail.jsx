@@ -15,6 +15,7 @@ import AttendanceControls from '../components/eventDetail/AttendanceControls'
 import AddWalkInModal from '../components/eventDetail/AddWalkInModal'
 import ColumnMappingPanel from '../components/eventDetail/ColumnMappingPanel'
 import NewEventModal from '../components/events/NewEventModal'
+import ExportModal from '../components/events/ExportModal'
 import { useEvents } from '../hooks/useEvents'
 import { useSettings } from '../hooks/useSettings'
 import { useSheetData } from '../hooks/useSheetData'
@@ -47,6 +48,7 @@ export default function EventDetail() {
   const [editing, setEditing] = useState(false)
   const [remapping, setRemapping] = useState(false)
   const [addWalkIn, setAddWalkIn] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   const { students, loading, error, refresh } = useSheetData(event, apiKey)
   const { records: attendance } = useAttendance(id)
@@ -147,6 +149,7 @@ export default function EventDetail() {
         filled={hasMapping ? students.length : null}
         onRefresh={refresh}
         refreshing={loading}
+        onExport={() => setExporting(true)}
         onEdit={() => setEditing(true)}
         showRefresh={hasMapping}
       />
@@ -317,6 +320,14 @@ export default function EventDetail() {
         onSubmit={(name, studentId) =>
           addWalkInStudent(event.id, name, studentId, user?.email)
         }
+      />
+
+      <ExportModal
+        isOpen={exporting}
+        onClose={() => setExporting(false)}
+        event={event}
+        roster={attendanceList}
+        attendance={attendance}
       />
     </>
   )
