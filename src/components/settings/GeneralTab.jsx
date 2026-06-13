@@ -62,7 +62,7 @@ export default function GeneralTab() {
             className={styles.input}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="newadmin@school.ca"
+            placeholder="newadmin@gmail.com"
             autoComplete="off"
             style={{ flex: 1 }}
           />
